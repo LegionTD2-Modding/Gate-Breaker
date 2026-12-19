@@ -20,8 +20,9 @@ TOOLTIP = ("The waves stop at the gate and must break it to reach the king. Clea
 @modes.mode("gate-breaker", title="Gate breaker", subtitle="Units break the gate to reach the King, no teleportation.",
             tooltip=TOOLTIP, map="legiontd2_2v2", hue=215)
 def setup(game):
-    game.lanes[LANES[0]].human()
-    for lane in LANES[1:]:
-        game.lanes[lane].bot(modes.bots.basic())
+    # Friends in the lobby take any lanes, on the teams they picked. A player alone takes the first
+    # one, and bots play the rest.
+    for lane in LANES:
+        game.lanes[lane].open(modes.bots.basic())
     # Cleared lanes keep their fighters, which head for the gate.
     game.movement.warps = lambda lane: False

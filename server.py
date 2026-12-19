@@ -12,10 +12,12 @@ shares = {}
 
 
 def tell_shares(game, changed):
-    """The player hears the shares when one changed; the gold bars under the kings' life show them."""
+    """The players hear the shares when one changed; the gold bars under the kings' life show them.
+    A bot's lane hears nothing."""
     if any(shares.get(side) != share for side, share in changed.items()):
         shares.update(changed)
-        game.tell(LANES[0], "gates", dict(shares))
+        for lane in LANES:
+            game.tell(lane, "gates", dict(shares))
 
 
 @modes.on("game.started")

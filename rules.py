@@ -1,5 +1,5 @@
 """The mode's numbers, apart so they can be tested without the game."""
-# The 2v2 map's lanes, the player first, and its two sides.
+# The 2v2 map's lanes, the first player's first, and its two sides.
 LANES = (1, 2, 5, 6)
 SIDES = ("west", "east")
 

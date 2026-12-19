@@ -1,7 +1,8 @@
 # Gate breaker
 
 A game mode for [ProLeak](https://github.com/LegionTD2-Modding/ProLeak)'s local server, on the
-2v2 map: you and a bot against two bots.
+2v2 map: you and a bot against two bots. Friends in your ProLeak lobby take the bots' lanes, so up
+to four players can play it together.
 
 - The corridor gates stay shut. Each wave stops at its gate and must break it before it can go on
   to the king. Gates start with 750 life on wave 1 and gain 150 a wave.
