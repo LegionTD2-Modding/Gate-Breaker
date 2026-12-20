@@ -9,7 +9,7 @@ from proleak import modes
 
 # Importing the two scopes registers their handlers.
 from . import client, server
-from .rules import LANES
+from .rules import seat_lanes
 
 __all__ = ["client", "server"]
 
@@ -17,12 +17,18 @@ TOOLTIP = ("The waves stop at the gate and must break it to reach the king. Clea
            "fighters run down to the gate to defend it.")
 
 
+def seat(lobby):
+    # Friends take the lanes of the slots they picked, and the bots the leader added play theirs. A
+    # player alone gets bots on the other three lanes.
+    seated = modes.seat_default(lobby)
+    if isinstance(seated, modes.Refusal):
+        return seated
+    lanes = seat_lanes(seated, lobby.solo, modes.bots.basic)
+    return lanes if lanes is not None else modes.refuse("Gate breaker is for up to 2 players and bots a team.")
+
+
 @modes.mode("gate-breaker", title="Gate breaker", subtitle="Units break the gate to reach the King, no teleportation.",
-            tooltip=TOOLTIP, map="legiontd2_2v2", hue=215)
+            tooltip=TOOLTIP, map="legiontd2_2v2", hue=215, seat=seat)
 def setup(game):
-    # Friends in the lobby take any lanes, on the teams they picked. A player alone takes the first
-    # one, and bots play the rest.
-    for lane in LANES:
-        game.lanes[lane].open(modes.bots.basic())
     # Cleared lanes keep their fighters, which head for the gate.
     game.movement.warps = lambda lane: False

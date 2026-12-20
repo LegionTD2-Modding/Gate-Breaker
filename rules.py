@@ -7,6 +7,18 @@ BASE_LIFE = 600
 LIFE_PER_WAVE = 150
 
 
+def seat_lanes(seated, solo, bot):
+    """The lanes the mode plays from what the lobby asks for (lane to player or bot): None when a
+    side holds more than its two lanes. A player alone gets bots on the other three."""
+    if any(lane not in LANES for lane in seated):
+        return None
+    lanes = dict(seated)
+    if solo:
+        for lane in LANES:
+            lanes.setdefault(lane, bot())
+    return lanes
+
+
 def gate_life(wave):
     """The life a gate starts each wave with."""
     return BASE_LIFE + LIFE_PER_WAVE * max(wave, 1)
