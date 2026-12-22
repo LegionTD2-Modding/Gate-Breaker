@@ -1,4 +1,6 @@
 """The mode's numbers, apart so they can be tested without the game."""
+import math
+
 # The 2v2 map's lanes, the first player's first, and its two sides.
 LANES = (1, 2, 5, 6)
 SIDES = ("west", "east")
@@ -37,6 +39,12 @@ def gate_share(life, is_open, whole):
     if life is None:
         return 1.0
     return round(max(0.0, min(1.0, life / whole)), 3)
+
+
+def gate_health(life, is_open, whole):
+    """The gold bar's tooltip: a gate's exact health out of its life this wave."""
+    shown = 0 if is_open else whole if life is None else math.ceil(life)
+    return f"{shown} / {whole}"
 
 
 # The defenders stand this far above the gate (the waves' side, in the corridor top): a fighter

@@ -4,8 +4,8 @@ from proleak import game, modes, ui
 
 @modes.told("gates")
 def gates_told(ev):
-    for side, share in ev.data.items():
-        ui.king_bar(side, share)
+    for side, (share, health) in ev.data.items():
+        ui.king_bar(side, share, tooltip=health)
 
 
 @game.on_end

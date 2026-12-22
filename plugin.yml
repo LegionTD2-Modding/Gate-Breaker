@@ -1,6 +1,6 @@
 id: kidev.gate-breaker
 name: Gate Breaker
-version: 1.3.0
+version: 1.4.0
 author: kidev
 description: A local 2v2 mode where each wave must break the gate before it reaches the king, and cleared lanes rush to defend it.
 proleak: ">=0.8.0"

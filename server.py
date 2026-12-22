@@ -2,33 +2,38 @@
 last; a cleared lane's fighters run to their gate, and on to their king once it breaks."""
 from proleak import modes
 
-from .rules import LANES, SIDES, defence_point, gate_life, gate_share, side_of
+from .rules import LANES, SIDES, defence_point, gate_health, gate_life, gate_share, side_of
 
 cleared = set()
 # The units a held gate stopped, given back to the game as the next wave comes.
 held = []
-# Each gate's life as a share of its life this wave, as the player last heard it.
+# Each gate's life as a share of its life this wave and its exact health, as the player last heard them.
 shares = {}
 
 
 def tell_shares(game, changed):
-    """The players hear the shares when one changed; the gold bars under the kings' life show them.
-    A bot's lane hears nothing."""
-    if any(shares.get(side) != share for side, share in changed.items()):
+    """The players hear the shares when one changed; the gold bars under the kings' life show them,
+    with the exact health on hover. A bot's lane hears nothing."""
+    if any(shares.get(side) != shown for side, shown in changed.items()):
         shares.update(changed)
         for lane in LANES:
-            game.tell(lane, "gates", dict(shares))
+            game.tell(lane, "gates", {side: list(shown) for side, shown in shares.items()})
+
+
+def bar(life, is_open, wave):
+    whole = gate_life(wave)
+    return (gate_share(life, is_open, whole), gate_health(life, is_open, whole))
 
 
 @modes.on("game.started")
 def whole_gates(ev):
     shares.clear()
-    tell_shares(ev.game, {side: 1.0 for side in SIDES})
+    tell_shares(ev.game, {side: bar(None, False, ev.game.wave) for side in SIDES})
 
 
 @modes.on("gate.damaged")
 def gate_hit(ev):
-    tell_shares(ev.game, {ev.side: gate_share(ev.life, False, gate_life(ev.game.wave))})
+    tell_shares(ev.game, {ev.side: bar(ev.life, False, ev.game.wave)})
 
 
 @modes.on("wave.started")
@@ -43,7 +48,7 @@ def shut_gates(ev):
         if gate.is_open:
             gate.close()
         gate.life = gate_life(ev.wave)
-    tell_shares(ev.game, {side: 1.0 for side in SIDES})
+    tell_shares(ev.game, {side: bar(None, False, ev.wave) for side in SIDES})
 
 
 @modes.on("lane.cleared")
@@ -55,7 +60,7 @@ def defend(ev):
 @modes.on("gate.opened")
 def gate_broken(ev):
     """The gate gave way: the defenders of its side run on to their king."""
-    tell_shares(ev.game, {ev.side: 0.0})
+    tell_shares(ev.game, {ev.side: bar(None, True, ev.game.wave)})
     for lane in sorted(cleared):
         if side_of(lane) == ev.side:
             run_to_defend(ev.game, lane)
